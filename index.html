@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>老己生日快乐 · 星屑成诗</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="theme-neon">
+    <!-- Layer 1: WebGL High-Saturation Neon 3D Particle Canvas -->
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- Layer 2: 2D Atmospheric FX (Neon Meteors, Fireworks, Shockwaves, Star Core, Wand Trail) -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- Layer 3: Floating Blessing Pills (Shown during Greeting Reveal) -->
+    <div id="blessings-layer" class="blessings-layer" aria-hidden="true"></div>
+
+    <!-- Layer 4: 3D-Projected Orbiting Photo Cards & Closeup Carousel Controls -->
+    <div id="photo-stage" class="photo-stage" aria-hidden="true">
+      <div id="closeup-backdrop" class="closeup-backdrop"></div>
+      <button id="btn-photo-prev" class="closeup-nav nav-prev" aria-label="上一张照片" title="上一张 (←)">‹</button>
+      <button id="btn-photo-next" class="closeup-nav nav-next" aria-label="下一张照片" title="下一张 (→)">›</button>
+      <div id="closeup-counter" class="closeup-counter">1 / 7</div>
+    </div>
+
+    <!-- Layer 5: Persistent Cosmic HUD -->
+    <header class="hud-top">
+      <div class="brand">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <div class="brand-text">
+          <div class="brand-title" id="brand-title">老己生日快乐</div>
+          <div class="brand-sub" id="brand-sub">STARDUST UNIVERSE</div>
+        </div>
+      </div>
+
+      <div class="subtitle-center">
+        <span class="sub-line"></span>
+        <span id="top-subtitle-text">a little universe for you</span>
+        <span class="sub-line"></span>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-music-menu" class="icon-btn pill-btn" title="音乐切换 / 高潮卡点 / 音量">
+          <span class="eq-bars" id="eq-bars" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span>音乐</span>
+        </button>
+
+        <button id="btn-camera-toggle" class="icon-btn" title="开启/关闭摄像头手势" aria-label="摄像头手势">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z"></path>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+        </button>
+
+        <button id="btn-customize" class="icon-btn pill-btn" title="定制主题、形状、文字与照片">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>定制</span>
+        </button>
+
+        <button id="btn-reset" class="icon-btn reset-btn" title="重新开始整段操作">RESET</button>
+      </div>
+    </header>
+
+    <!-- Quick Music Popover -->
+    <div id="music-popover" class="music-popover" aria-hidden="true">
+      <div class="mp-header">
+        <div>
+          <div class="mp-kicker">SOUNDTRACK & BEAT SYNC</div>
+          <div class="mp-current" id="mp-current-track">🔥 Call Your Name · 小米儿混音</div>
+        </div>
+        <button id="btn-sound-toggle" class="mp-toggle-btn active">开启中</button>
+      </div>
+
+      <div class="mp-drop-row">
+        <button id="btn-jump-drop1" class="mp-drop-chip">🔥 直跳高潮① (01:03)</button>
+        <button id="btn-jump-drop2" class="mp-drop-chip">⚡ 直跳高潮② (02:20)</button>
+      </div>
+
+      <div class="mp-tracks">
+        <button class="mp-track-btn active" data-track="call_your_name">🔥 Call Your Name · 小米儿混音（默认）</button>
+        <button class="mp-track-btn" data-track="rhodes_starlight">✨ 星海电钢（温暖和弦）</button>
+        <button class="mp-track-btn" data-track="aurora_pad">🌌 霓虹极光（梦幻氛围）</button>
+        <button class="mp-track-btn" data-track="silent">🔇 仅交互音效（无 BGM）</button>
+      </div>
+
+      <div class="mp-upload-row">
+        <label class="mp-upload-btn">
+          <span>📂 上传本地音频或抖音视频（MP3 / M4A / MP4）</span>
+          <input id="input-local-music" type="file" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.mp4" style="display:none" />
+        </label>
+      </div>
+
+      <div class="mp-url-row">
+        <input id="input-music-url" class="cfg-input" type="url" placeholder="或粘贴在线音乐直链 URL…" />
+        <button id="btn-apply-music-url" class="mp-url-btn">播放</button>
+      </div>
+
+      <div class="mp-vol-row">
+        <span class="mp-vol-label">音量</span>
+        <input id="input-volume" class="mp-slider" type="range" min="0" max="100" value="72" />
+        <span class="mp-vol-val" id="mp-vol-val">72%</span>
+      </div>
+    </div>
+
+    <!-- Floating Top Notice Toast -->
+    <div id="top-toast" class="top-toast">
+      <span class="toast-dot">✦</span>
+      <span id="top-toast-text">按 4 → 3 → 2 → 1 顺序点亮霓虹星屑</span>
+    </div>
+
+    <!-- Left Chapter & Milestone Panel -->
+    <aside class="chapter-panel" id="chapter-panel">
+      <div class="chapter-tag" id="chapter-tag">PROLOGUE · 序章</div>
+      <h1 class="chapter-title" id="chapter-title">散落的星</h1>
+      <p class="chapter-desc" id="chapter-desc">按 4 → 3 → 2 → 1 的顺序比出或点击数字，唤醒高饱和霓虹星河。</p>
+
+      <div class="milestones-row">
+        <div class="milestone-badges" id="milestone-badges">
+          <button class="m-badge active-next" data-digit="4" title="点击或比出数字 4">4</button>
+          <button class="m-badge" data-digit="3" title="点击或比出数字 3">3</button>
+          <button class="m-badge" data-digit="2" title="点击或比出数字 2">2</button>
+          <button class="m-badge" data-digit="1" title="点击或比出数字 1">1</button>
+        </div>
+        <div class="milestone-meta">
+          <span class="meta-label">数字收集</span>
+          <span class="meta-count" id="digit-count">0/4</span>
+        </div>
+      </div>
+
+      <div class="lock-pill" id="lock-pill" style="display:none">
+        <span class="lock-dot"></span>
+        <span id="lock-timer-text">星轨锁定: 5.0s</span>
+      </div>
+
+      <div class="quick-actions" id="quick-actions"></div>
+    </aside>
+
+    <!-- Bottom-Left LIVE CAMERA Hand Tracking Widget -->
+    <section class="camera-widget" id="camera-widget">
+      <div class="cam-header">
+        <span class="cam-live-badge"><i class="live-dot" id="cam-live-dot"></i> LIVE CAMERA</span>
+        <span class="cam-fps" id="cam-fps">TOUCH MODE</span>
+      </div>
+
+      <div class="cam-viewport" id="cam-viewport">
+        <video id="webcam-video" playsinline muted autoplay></video>
+        <canvas id="hand-canvas" width="240" height="160"></canvas>
+        <div class="cam-placeholder" id="cam-placeholder">
+          <div class="cam-radar"></div>
+          <p class="cam-ph-title">手势识别未开启</p>
+          <p class="cam-ph-sub">可直接触控/鼠标体验，或开启摄像头体验双手隔空交互</p>
+          <button id="btn-enable-cam" class="cam-enable-btn">开启摄像头手势</button>
+        </div>
+        <div class="cam-detect-pill" id="cam-detect-pill">● 触控/鼠标就绪</div>
+      </div>
+
+      <div class="hand-status-list">
+        <div class="hand-row">
+          <div class="hand-info">
+            <span class="hand-label">FIRST HAND</span>
+            <span class="hand-state" id="hand1-state">拖拽旋转视角</span>
+          </div>
+          <div class="hand-bar-track"><div class="hand-bar-fill fill-pink" id="hand1-bar"></div></div>
+        </div>
+        <div class="hand-row">
+          <div class="hand-info">
+            <span class="hand-label">SECOND HAND</span>
+            <span class="hand-state" id="hand2-state">点击交互 / 魔法棒</span>
+          </div>
+          <div class="hand-bar-track"><div class="hand-bar-fill fill-gold" id="hand2-bar"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom-Center Glassmorphic Guide Pill -->
+    <footer class="guide-pill" id="guide-pill">
+      <div class="guide-ring-wrap">
+        <div class="guide-ring" id="guide-ring">
+          <span class="guide-core-dot"></span>
+        </div>
+      </div>
+      <div class="guide-body">
+        <div class="guide-kicker" id="guide-kicker">FIRST HAND · STAR TRACK</div>
+        <div class="guide-headline" id="guide-headline">等待比出数字 4</div>
+        <div class="guide-sub" id="guide-sub">按 4→3→2→1 的顺序比出或点击左侧数字，顺序不对不会触发；收齐后握拳或点击点亮星河。</div>
+      </div>
+      <button class="guide-next-btn" id="guide-next-btn">
+        <span class="next-label">NEXT</span>
+        <span class="next-value" id="guide-next-val">点亮 4</span>
+      </button>
+    </footer>
+
+    <!-- Slide-out Customization Drawer -->
+    <div id="drawer-overlay" class="drawer-overlay"></div>
+    <aside id="customizer-drawer" class="customizer-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-kicker">CUSTOMIZE UNIVERSE</div>
+          <h2>定制专属霓虹星河</h2>
+        </div>
+        <button id="btn-close-drawer" class="icon-btn" aria-label="关闭定制面板">✕</button>
+      </div>
+
+      <div class="drawer-content">
+        <!-- Theme Selection -->
+        <div class="cfg-section">
+          <label class="cfg-label">高饱和霓虹配色</label>
+          <div class="theme-grid" id="theme-grid">
+            <button class="theme-card active" data-theme="neon">
+              <span class="swatch swatch-neon"></span>
+              <span>霓虹星河</span>
+            </button>
+            <button class="theme-card" data-theme="cyber">
+              <span class="swatch swatch-cyber"></span>
+              <span>赛博极光</span>
+            </button>
+            <button class="theme-card" data-theme="sakura">
+              <span class="swatch swatch-sakura"></span>
+              <span>绯樱粉金</span>
+            </button>
+            <button class="theme-card" data-theme="gold">
+              <span class="swatch swatch-gold"></span>
+              <span>鎏金星火</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Shape Selection -->
+        <div class="cfg-section">
+          <label class="cfg-label">主场景 3D 粒子造型</label>
+          <div class="shape-grid" id="shape-grid">
+            <button class="shape-card active" data-shape="galaxy">🌌 立体极光星河</button>
+            <button class="shape-card" data-shape="tree">🎄 赛博星光树</button>
+            <button class="shape-card" data-shape="heart">💖 霓虹星光心</button>
+            <button class="shape-card" data-shape="saturn">🪐 霓虹土星环</button>
+          </div>
+        </div>
+
+        <!-- Text Customization -->
+        <div class="cfg-section">
+          <label class="cfg-label" for="input-recipient">专属抬头</label>
+          <input id="input-recipient" class="cfg-input" type="text" maxlength="24" placeholder="祝最帅的人：李尔" />
+        </div>
+
+        <div class="cfg-row-2">
+          <div class="cfg-section">
+            <label class="cfg-label" for="input-greeting">主粒子祝福词</label>
+            <input id="input-greeting" class="cfg-input" type="text" maxlength="8" placeholder="生日快乐" />
+          </div>
+          <div class="cfg-section">
+            <label class="cfg-label" for="input-ritual">仪式粒子词</label>
+            <input id="input-ritual" class="cfg-input" type="text" maxlength="8" placeholder="新的一岁" />
+          </div>
+        </div>
+
+        <div class="cfg-section">
+          <label class="cfg-label" for="input-subtitle">顶部副标题</label>
+          <input id="input-subtitle" class="cfg-input" type="text" maxlength="40" placeholder="a little universe for you" />
+        </div>
+
+        <div class="cfg-section">
+          <label class="cfg-label" for="input-tags">漂浮祝福标签（每行一条）</label>
+          <textarea id="input-tags" class="cfg-textarea" rows="4"></textarea>
+        </div>
+
+        <!-- Photo Orbit Customization -->
+        <div class="cfg-section">
+          <div class="cfg-label-row">
+            <label class="cfg-label">立体轨道照片墙（可增删、换图与改祝福字幕）</label>
+            <label class="photo-add-btn">
+              <span>+ 添加照片</span>
+              <input id="input-add-photos" type="file" accept="image/*" multiple style="display:none" />
+            </label>
+          </div>
+          <div id="photo-editor-list" class="photo-editor-list"></div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="btn-share-link" class="secondary-btn">复制分享链接</button>
+        <button id="btn-apply-custom" class="primary-btn">应用并预览效果</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/hands.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
